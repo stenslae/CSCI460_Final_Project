@@ -1,33 +1,33 @@
 # CSCI460 Final Project
 
 ## Background
-Intel SDM Vol. 3
-https://ropemporium.com/
-https://github.com/xairy/linux-kernel-exploitation
-https://github.com/pwndbg/pwndbg
-https://wiki.osdev.org/Security
-https://github.com/a13xp0p0v/linux-kernel-defence-map
-https://lkmidas.github.io/posts/20210123-linux-kernel-pwn-part-1/
-https://pawnyable.cafe/linux-kernel/
-https://sysprog21.github.io/lkmpg/
-https://ir0nstone.gitbook.io/notes
+- Intel SDM Vol. 3
+- https://ropemporium.com/
+- https://github.com/xairy/linux-kernel-exploitation
+- https://github.com/pwndbg/pwndbg
+- https://wiki.osdev.org/Security
+- https://github.com/a13xp0p0v/linux-kernel-defence-map
+- https://lkmidas.github.io/posts/20210123-linux-kernel-pwn-part-1/
+- https://pawnyable.cafe/linux-kernel/
+- https://sysprog21.github.io/lkmpg/
+- https://ir0nstone.gitbook.io/notes
 
 ## Todo
-[ ] Make Vuln KM
-[X] Build Configs Decide (linux kernel with simple userspace)
-[X] Make build configs accessible
-[ ] Compile & test K.O.
-[ ] Exploit fun
-[ ] Research mitigation options for expansion
-[ ] Report
-[ ] Demo prep
+- [ ] Make Vuln KM
+- [X] Build Configs Decide (linux kernel with simple userspace)
+- [X] Make build configs accessible
+- [ ] Compile & test K.O.
+- [ ] Exploit fun
+- [ ] Research mitigation options for expansion
+- [ ] Report
+- [ ] Demo prep
 
 ## Lab Configuration
 
 ### Build Setup
 1. Download The Following into this repo:
-Busybox 1.36.1: https://busybox.net/downloads/busybox-1.36.1.tar.bz2
-Linux 6.6.63: https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.6.63.tar.xz
+- Busybox 1.36.1: https://busybox.net/downloads/busybox-1.36.1.tar.bz2
+- Linux 6.6.63: https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.6.63.tar.xz
 
 2. Install the following packages (Debian/Ubuntu):
 ```bash
@@ -40,7 +40,7 @@ cd scripts/
 ./setup.sh
 ```
 
-build.sh extracts the zip files, configures the kernel, then compiles the kernel asa vmlinux option and bzImage (for QEMU). It then compiles busybox (the bare-bones userspace) for this project. It then compiles the module (see Compiling the Kernel Module), and then hands off the the packer.
+build.sh extracts the zip files, configures the kernel, then compiles the kernel with the vmlinux option as a bzImage (for QEMU). It then compiles busybox (the bare-bones userspace) for this project. It then compiles the module (see Compiling the Kernel Module), and then hands off to the packer.
 
 ### Kernel Module
 
@@ -91,6 +91,7 @@ APPEND="console=ttyS0 pti=off oops=panic panic=-1"
 2. In build.sh:
 You'll have to rebuild for this new compiled module following the steps above.
 ```text
+# line 79 - 81
   make -C module clean
   make -C module
   # uncomment and comment out the make above to enable stack canaries
