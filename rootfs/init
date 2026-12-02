@@ -1,0 +1,29 @@
+#!/bin/sh
+# PID 1 for the lab initramfs. Kept dead-simple on purpose.
+
+mount -t proc     none /proc
+mount -t sysfs    none /sys
+mount -t devtmpfs none /dev 2>/dev/null
+
+echo
+echo "=== trng kernel-ROP lab initramfs ==="
+
+# Baseline (stages 1-3) niceties: let an unprivileged shell read kernel symbol
+# addresses from /proc/kallsyms and full dmesg. Turn these back to 1 when you
+# want to practice the "no freebies" version.
+echo 0 > /proc/sys/kernel/kptr_restrict  2>/dev/null
+echo 0 > /proc/sys/kernel/dmesg_restrict 2>/dev/null
+
+if [ -f /vuln.ko ]; then
+    insmod /vuln.ko && echo "[init] vuln.ko loaded:" && ls -l /dev/trng
+    # So the UNPRIVILEGED exploit can open the device (see MODULE_SPEC.md sec 4).
+    chmod 666 /dev/trng 2>/dev/null
+else
+    echo "[init] (no vuln.ko baked into this image yet)"
+fi
+
+echo "[init] dropping to shell"
+echo
+# NOTE: boots as root for now (fine for stages 1-3: crash/control/ROP). When we
+# start privesc we'll drop this to an unprivileged uid so getting root is the proof.
+exec /bin/sh
