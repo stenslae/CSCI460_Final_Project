@@ -24,6 +24,14 @@
 
 ## Lab Configuration
 
+### Prerequisites
+You'll need a Unix-like system with the following set up:
+- qemu-system-x86_64
+- standard utilites: gcc, make, binutils, etc.
+- standard zipping tools that should be included in UNIX systems
+
+This should work automatically on WSL2 or any linux machine.
+
 ### Build Setup
 1. Download The Following into this repo:
 - Busybox 1.36.1: https://busybox.net/downloads/busybox-1.36.1.tar.bz2
@@ -31,7 +39,7 @@
 
 2. Install the following packages (Debian/Ubuntu):
 ```bash
-sudo apt install -y build-essential libelf-dev libssl-dev flex bison bc cipo wget qemu-system-x86
+sudo apt install -y build-essential libelf-dev libssl-dev flex bison bc cpio wget qemu-system-x86
 ```
 
 3. Run this:
