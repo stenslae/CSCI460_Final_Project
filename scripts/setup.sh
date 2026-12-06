@@ -37,8 +37,7 @@ if [ ! -d "busybox-${BBVER}" ]; then
   tar xf "busybox-${BBVER}.tar.bz2"
 fi
 
-# --- configure kernel ----------------------------------------------------
-# Stock x86_64 defconfig + four lab tweaks. Everything mitigation-
+# Configure: Stock x86_64 defconfig + four lab tweaks. Everything mitigation-
 # related is left at defconfig defaults (all ON) and toggled at boot time
 cd "linux-${KVER}"
 if [ ! -f .config ]; then
@@ -54,9 +53,8 @@ if [ ! -f .config ]; then
 fi
 
 # build the kernel, might take a while depending on your computer.
-# NOTE: need the `modules` target too -- it generates Module.symvers, which
-# the out-of-tree module build (make -C module) requires to resolve kernel
-# symbols. `bzImage` alone does NOT produce it.
+# NOTE: need the `modules` target too, it generates Module.symvers, required
+# to resolve kernel symbols.
 if [ ! -f arch/x86/boot/bzImage ] || [ ! -f Module.symvers ]; then
   echo "[*] building kernel + modules (this takes a bit) ..."
   make -j"$(nproc)" bzImage modules

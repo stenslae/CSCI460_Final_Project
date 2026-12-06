@@ -104,13 +104,14 @@ static long v_ioctl(...){
     ...
 /* VULN_STATE ioctl command, takes the stat, fills the details, and sends it
  * back to the user. */
-case VULN_STATE:
+case VULN_STATE: {
     struct v_stat info;
     info.type = 1;
     info.capacity = 128;
     info.nr_opens = atomic_read(&open_count);
-    /* reserved stays unchanged. full struct copied out */
-    if (copy_to_user((void __user *)arg, &info, sizeof(info))) {
+    info.reserved = 0;
+    /* BUG: copy out leak_len bytes from a 24-byte struct. */
+    if (copy_out((void __user *)arg, &info, leak_len)) {
         return -EFAULT;
     }
     return 0;
@@ -177,12 +178,20 @@ struct v_stat {
     unsigned long reserved;
 };
 ...
-struct v_stat info;
-info.type = 1;
-info.capacity = 128;
-info.nr_opens = atomic_read(&open_count);
-/* reserved stays unchanged. full struct copied out */
-if (copy_to_user((void __user *)arg, &info, sizeof(info))) {
+/* Over-read helper. */
+static noinline long copy_out(void __user *dst, const void *src, unsigned long len)
+{
+    return copy_to_user(dst, src, len);
+}
+
+/* How many bytes VULN_STATE copies out. Larger than sizeof(struct v_stat)
+ * (24 bytes), so the tail of the copy over-reads up the kernel stack into
+ * saved RBP / return addresses. */
+static unsigned long leak_len = 128;
+/* make it modifiable so you can mess around with it */
+module_param(leak_len, ulong, 0644);
+MODULE_PARM_DESC(leak_len, "bytes VULN_STATE copies out (over-read window)");
+...
 ```
 
 2. Buffer Overflow

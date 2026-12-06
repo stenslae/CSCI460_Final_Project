@@ -6,9 +6,8 @@
  * via rop chain.
  *
  * VULN_OVERFLOW - copy attacker controlled length into fixed 128 byte buffer
- * VULN_STATE - return "device info" struct. Handler doesn't zero it, so
- * padding holes & reserved field give leftover kernel stack bytes to
- * userspace.
+ * VULN_STATE - return "device info" struct, but copy out MORE bytes than
+ * the handler initializes.
  */
 #include <linux/module.h>
 #include <linux/init.h>
@@ -56,6 +55,19 @@ static noinline void do_overflow(struct v_req *user_req)
     }
 }
 
+/* Over-read helper. */
+static noinline long copy_out(void __user *dst, const void *src, unsigned long len)
+{
+    return copy_to_user(dst, src, len);
+}
+
+/* How many bytes VULN_STATE copies out. Larger than sizeof(struct v_stat)
+ * (24 bytes), so the tail of the copy over-reads up the kernel stack into
+ * saved RBP / return addresses. */
+static unsigned long leak_len = 128;
+/* make it modifiable so you can mess around with it */
+module_param(leak_len, ulong, 0644);
+MODULE_PARM_DESC(leak_len, "bytes VULN_STATE copies out (over-read window)");
 
 static long v_ioctl(struct file *f, unsigned int cmd, unsigned long arg)
 {
@@ -69,16 +81,18 @@ static long v_ioctl(struct file *f, unsigned int cmd, unsigned long arg)
         }
         do_overflow(&user_req);
         return 0;
-    case VULN_STATE:
+    case VULN_STATE: {
         struct v_stat info;
         info.type = 1;
         info.capacity = 128;
         info.nr_opens = atomic_read(&open_count);
-        /* reserved stays unchanged. full struct copied out */
-        if (copy_to_user((void __user *)arg, &info, sizeof(info))) {
+        info.reserved = 0;
+        /* copy out leak_len bytes from a 24-byte struct. */
+        if (copy_out((void __user *)arg, &info, leak_len)) {
             return -EFAULT;
         }
         return 0;
+    }
     }
     return -ENOTTY;
 }
