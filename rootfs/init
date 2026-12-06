@@ -6,7 +6,7 @@ mount -t sysfs    none /sys
 mount -t devtmpfs none /dev 2>/dev/null
 
 echo
-echo "=== trng kernel-ROP lab initramfs ==="
+echo "=== kernel-ROP lab initramfs ==="
 
 # Let an unprivileged shell read kernel symbol addresses from /proc/kallsyms
 # and full dmesg. Turn these back to 1 when you want only exported symbols.
@@ -14,9 +14,9 @@ echo 0 > /proc/sys/kernel/kptr_restrict  2>/dev/null
 echo 0 > /proc/sys/kernel/dmesg_restrict 2>/dev/null
 
 if [ -f /vuln.ko ]; then
-    insmod /vuln.ko && echo "[init] vuln.ko loaded:" && ls -l /dev/trng
-    # So the unprivelaged exploit can open the device
-    chmod 666 /dev/trng 2>/dev/null
+    insmod /vuln.ko && echo "[init] vuln.ko loaded:" && ls -l /dev/vulndev
+    # Runtime fallback so the unprivelaged exploit can open the device
+    chmod 666 /dev/vulndev 2>/dev/null
 else
     echo "[init] (no vuln.ko baked into this image yet)"
 fi
@@ -26,4 +26,4 @@ echo
 # NOTE: boots as root for now. For privesc, drop this to unprivileged uid
 # by commenting out the first exec and uncommenting the second exec.
 exec /bin/sh
-# exec set uidgid 1000 /bin/sh
+# exec setuidgid 1000 /bin/sh

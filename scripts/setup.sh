@@ -53,10 +53,13 @@ if [ ! -f .config ]; then
   make olddefconfig
 fi
 
-# build the kernel, might take a while depending on your computer
-if [ ! -f arch/x86/boot/bzImage ]; then
-  echo "[*] building kernel (this takes a bit) ..."
-  make -j"$(nproc)" bzImage
+# build the kernel, might take a while depending on your computer.
+# NOTE: need the `modules` target too -- it generates Module.symvers, which
+# the out-of-tree module build (make -C module) requires to resolve kernel
+# symbols. `bzImage` alone does NOT produce it.
+if [ ! -f arch/x86/boot/bzImage ] || [ ! -f Module.symvers ]; then
+  echo "[*] building kernel + modules (this takes a bit) ..."
+  make -j"$(nproc)" bzImage modules
 fi
 cd "$ROOT"
 

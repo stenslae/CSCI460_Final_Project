@@ -6,7 +6,7 @@
 #   Terminal A:  ./scripts/debug.sh
 #   Terminal B:  cd linux-6.6.63 && gdb vmlinux \
 #                   -ex 'target remote :1234' \
-#                   -ex 'break vuln_write'      # once the module is loaded
+#                   -ex 'break do_overflow'     # once the module is loaded
 #                then 'continue'.
 #
 set -euo pipefail
