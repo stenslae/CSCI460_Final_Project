@@ -18,6 +18,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CPU="qemu64"
 APPEND="console=ttyS0 nokaslr pti=off oops=panic panic=-1"
 
+# Host folder shared into the VM over 9p
+mkdir -p "$ROOT/shared"
+
 echo "[debug] gdb stub on :1234, CPU frozen. Connect gdb, then 'continue'."
 exec qemu-system-x86_64 \
     -kernel "$ROOT/linux-$KVER/arch/x86/boot/bzImage" \
@@ -27,4 +30,5 @@ exec qemu-system-x86_64 \
     -m 256M \
     -nographic \
     -no-reboot \
+    -virtfs local,path="$ROOT/shared",mount_tag=host,security_model=none \
     -s -S

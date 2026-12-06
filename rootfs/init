@@ -21,6 +21,13 @@ else
     echo "[init] (no vuln.ko baked into this image yet)"
 fi
 
+# Mout hose shared folder if prsent. So you dont have to repack. VM doesnt
+# have virtfs so its fine doing this.
+mkdir -p /mnt/shared
+if mount -t 9p -o trans=virtio,version=9p2000.L host /mnt/shared 2>/dev/null; then
+    echo "[init] host shared folder mounted at /mnt/shared"
+fi
+
 echo "[init] dropping to shell"
 echo
 # NOTE: boots as root for now. For privesc, drop this to unprivileged uid

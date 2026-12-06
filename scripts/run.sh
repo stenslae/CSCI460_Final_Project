@@ -21,7 +21,10 @@ APPEND="console=ttyS0 nokaslr pti=off oops=panic panic=-1"
 # --- Hard: KASLR ON. ---
 # CPU="qemu64,+smep,+smap"
 # APPEND="console=ttyS0 pti=off oops=panic panic=-1"
-# ==========================================================================
+
+# Host folder shared into VM over 9p. Must compile exploits on the host, but
+# easier to share files without repacking.
+mkdir -p "$ROOT/shared"
 
 exec qemu-system-x86_64 \
     -kernel "$ROOT/linux-$KVER/arch/x86/boot/bzImage" \
@@ -30,4 +33,5 @@ exec qemu-system-x86_64 \
     -cpu "$CPU" \
     -m 256M \
     -nographic \
-    -no-reboot
+    -no-reboot \
+    -virtfs local,path="$ROOT/shared",mount_tag=host,security_model=none
