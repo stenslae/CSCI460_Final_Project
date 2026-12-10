@@ -32,5 +32,5 @@ echo "[init] dropping to shell"
 echo
 # NOTE: boots as root for now. For privesc, drop this to unprivileged uid
 # by commenting out the first exec and uncommenting the second exec.
-exec /bin/sh
-# exec setuidgid 1000 /bin/sh
+# exec /bin/sh
+exec setuidgid 1000 /bin/sh

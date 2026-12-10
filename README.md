@@ -1,27 +1,5 @@
 # CSCI460 Final Project
 
-## Background
-- Intel SDM Vol. 3
-- https://ropemporium.com/
-- https://github.com/xairy/linux-kernel-exploitation
-- https://github.com/pwndbg/pwndbg
-- https://wiki.osdev.org/Security
-- https://github.com/a13xp0p0v/linux-kernel-defence-map
-- https://lkmidas.github.io/posts/20210123-linux-kernel-pwn-part-1/
-- https://pawnyable.cafe/linux-kernel/
-- https://sysprog21.github.io/lkmpg/
-- https://ir0nstone.gitbook.io/notes
-
-## Todo
-- [X] Make Vuln KM
-- [X] Build Configs Decide (linux kernel with simple userspace)
-- [X] Make build configs accessible
-- [X] Compile & test K.O.
-- [ ] Exploit fun
-- [X] Research mitigation options for expansion
-- [ ] Report
-- [ ] Demo prep
-
 ## Lab Configuration
 
 ### Prerequisites
@@ -48,7 +26,7 @@ cd scripts/
 ./setup.sh
 ```
 
-build.sh extracts the zip files, configures the kernel, then compiles the kernel with the vmlinux option as a bzImage (for QEMU). It then compiles busybox (the bare-bones userspace) for this project. It then compiles the module (see Compiling the Kernel Module), and then hands off to the packer.
+build.sh extracts the zip files, configures the kernel, then compiles the kernel with the vmlinux option as a bzImage (for QEMU). It then compiles busybox (the bare-bones userspace) for this project. It then compiles the module (see [Compiling the Kernel Module](#compiling-the-kernel-module)), and then hands off to the packer.
 
 ### Kernel Module
 This is a simple char driver that works as follows:
@@ -215,7 +193,7 @@ static noinline void do_overflow(struct v_req *user_req)
 ```
 
 ### Compiling The Kernel Module
-Gets compiled automatically with setup.sh calling pack_rootfs.sh, code snippet:
+Gets compiled automatically with [setup.sh](scripts/setup.sh) calling [pack_rootfs.sh](scripts/pack_rootfs.sh), code snippet:
 
 ``` bash
 # --- setup.sh:
@@ -259,7 +237,7 @@ After that, all artifacts are on the script and will be booted.
 
 ### Booting the VM
 
-To boot the artifacts, run the following: ./scripts/run.sh
+To boot the artifacts, run the following: [./scripts/run.sh](scripts/run.sh)
 
 The boot can be modified in a few ways to alter the lab:
 1. In run.sh:
@@ -290,3 +268,19 @@ You'll have to rebuild for this new compiled module following the steps above.
 ```
 
 ## Exploit Process
+
+### ROP Chaining
+
+The full writeup (memory layout and the addresses we call into) lives in [recon.md](learning_stuff/recon.md). The exploit itself is [rop_code.c](shared/rop_code.c) in the shared folder.
+
+[Booting the VM](#booting-the-vm) is covered above. Once the machine is up, statically compile the exploit on the host and run it inside the VM:
+
+``` bash
+# on the host
+gcc -static -no-pie -O2 -o shared/rop_code shared/rop_code.c
+
+# in the guest
+cd /mnt/shared && ./rop_code
+```
+
+It auto-checks state: the program prints your uid/privilege info before and after the chain runs, so a successful run shows the uid drop from unprivileged to 0 (root).
