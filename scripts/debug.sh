@@ -4,10 +4,11 @@
 # breakpoints before anything runs.
 #
 #   Terminal A:  ./scripts/debug.sh
-#   Terminal B:  cd linux-6.6.63 && gdb vmlinux \
-#                   -ex 'target remote :1234' \
-#                   -ex 'break do_overflow'     # once the module is loaded
-#                then 'continue'.
+#   Terminal B:  cd linux-6.6.63 && gdb vmlinux -ex 'target remote :1234'
+#
+# Breaking on a vmlinux symbol works by name:   (gdb) break commit_creds
+# Breaking inside the module doesn't. in the guest: grep ' do_overflow' /proc/kallsyms
+# and in gdb break on that raw address:    (gdb) break *0xffffffffc0XXXXXX
 #
 set -euo pipefail
 
