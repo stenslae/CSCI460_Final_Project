@@ -16,7 +16,7 @@
 
 struct v_req { unsigned long len; void *buf; };
 #define VULN_OVERFLOW _IOW('V', 1, struct v_req)
-#define OFFSET 136
+#define OFFSET 128
 
 void (*commit_creds)(void *);   /* kernel function, address found at runtime */
 unsigned long init_cred;        /* kernel's root ID card, address found at runtime */

