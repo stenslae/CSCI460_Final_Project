@@ -69,6 +69,8 @@ static void pointifier(unsigned char *buff, size_t *off, uint64_t v)
 int main(void)
 {
     save_state();
+    /* fix alignment */
+    user_rsp = (user_rsp & ~0xFUL) - 8;
     show_creds("before ioctl()");
 
     /* junk in the real buffer */
